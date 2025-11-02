@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Brain Rot Tracker",
+  "version": "1.0.0",
+  "description": "Track and manage your short-form video consumption",
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://youtube.com/*",
+    "https://www.tiktok.com/*",
+    "https://tiktok.com/*"
+  ],
+  "background": {
+    "service_worker": "scripts/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/shorts/*",
+        "https://youtube.com/shorts/*"
+      ],
+      "js": ["scripts/content.js"],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://www.tiktok.com/*",
+        "https://tiktok.com/*",
+        "https://*.tiktok.com/*"
+      ],
+      "js": ["scripts/content-tiktok.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html"
+  }
+}
