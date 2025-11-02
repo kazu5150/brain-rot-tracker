@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { format } from 'date-fns';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
 
 interface Stats {
   period: string;
@@ -64,6 +67,24 @@ export default function Home() {
     }
   };
 
+  const getPlatformColor = (platform: string) => {
+    const colors: Record<string, string> = {
+      'youtube_shorts': 'bg-red-500',
+      'tiktok': 'bg-pink-500',
+      'instagram_reels': 'bg-purple-500'
+    };
+    return colors[platform] || 'bg-gray-500';
+  };
+
+  const getPlatformIcon = (platform: string) => {
+    const icons: Record<string, string> = {
+      'youtube_shorts': '📺',
+      'tiktok': '🎵',
+      'instagram_reels': '📷'
+    };
+    return icons[platform] || '📱';
+  };
+
   // Prepare chart data
   const chartData = stats ? Object.entries(stats.byDate).map(([date, duration]) => ({
     date: format(new Date(date), 'MM/dd'),
@@ -83,171 +104,166 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen p-8 bg-gray-50">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-4xl font-bold">🧠 Brain Rot Tracker</h1>
-          <div className="flex items-center gap-4">
+    <main className="min-h-screen bg-background">
+      <div className="container mx-auto p-6 max-w-7xl">
+        {/* Header */}
+        <div className="flex justify-between items-center mb-10">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Brain Rot Tracker</h1>
+            <p className="text-muted-foreground mt-1">ショート動画の視聴を可視化</p>
+          </div>
+          <div className="flex items-center gap-3">
             <a
               href="/settings"
-              className="px-4 py-2 text-gray-700 hover:text-gray-900 font-medium"
+              className="text-sm text-muted-foreground hover:text-foreground transition"
             >
-              ⚙️ 設定
+              設定
             </a>
-            <div className="flex gap-2">
-            <button
-              onClick={() => setPeriod('day')}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
-                period === 'day'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white text-gray-700 hover:bg-gray-100'
-              }`}
-            >
-              今日
-            </button>
-            <button
-              onClick={() => setPeriod('week')}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
-                period === 'week'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white text-gray-700 hover:bg-gray-100'
-              }`}
-            >
-              今週
-            </button>
-            <button
-              onClick={() => setPeriod('month')}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
-                period === 'month'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white text-gray-700 hover:bg-gray-100'
-              }`}
-            >
-              今月
-            </button>
+            <div className="flex gap-1 bg-muted p-1 rounded-lg">
+              <button
+                onClick={() => setPeriod('day')}
+                className={`px-4 py-1.5 text-sm font-medium rounded-md transition ${
+                  period === 'day'
+                    ? 'bg-background shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                今日
+              </button>
+              <button
+                onClick={() => setPeriod('week')}
+                className={`px-4 py-1.5 text-sm font-medium rounded-md transition ${
+                  period === 'week'
+                    ? 'bg-background shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                今週
+              </button>
+              <button
+                onClick={() => setPeriod('month')}
+                className={`px-4 py-1.5 text-sm font-medium rounded-md transition ${
+                  period === 'month'
+                    ? 'bg-background shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                今月
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-            <h2 className="text-sm font-medium text-gray-600 mb-2">
-              {getPeriodText()}の視聴時間
-            </h2>
-            <p className="text-3xl font-bold text-blue-600">
-              {formatTime(stats?.totalMinutes || 0)}
-            </p>
-            <p className="text-sm text-gray-500 mt-2">
-              {stats?.sessionCount || 0} セッション
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-            <h2 className="text-sm font-medium text-gray-600 mb-2">
-              平均セッション時間
-            </h2>
-            <p className="text-3xl font-bold text-green-600">
-              {stats?.sessionCount
-                ? formatTime(Math.floor(stats.totalMinutes / stats.sessionCount))
-                : '0分'}
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-            <h2 className="text-sm font-medium text-gray-600 mb-2">
-              最も使用したプラットフォーム
-            </h2>
-            <p className="text-3xl font-bold text-purple-600">
-              {stats?.byPlatform && Object.keys(stats.byPlatform).length > 0
-                ? getPlatformName(
-                    Object.entries(stats.byPlatform).sort(
-                      ([, a], [, b]) => b.duration - a.duration
-                    )[0][0]
-                  )
-                : 'データなし'}
-            </p>
-          </div>
-        </div>
-
-        {/* Chart */}
-        {chartData.length > 0 && (
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-8">
-            <h2 className="text-lg font-semibold mb-4">視聴時間の推移</h2>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" />
-                <YAxis label={{ value: '分', angle: -90, position: 'insideLeft' }} />
-                <Tooltip />
-                <Bar dataKey="minutes" fill="#3b82f6" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+        {/* Total Time Overview */}
+        {stats && stats.totalMinutes > 0 && (
+          <Card className="mb-8 border-none shadow-none bg-muted/50">
+            <CardContent className="pt-6">
+              <div className="text-center space-y-2">
+                <p className="text-sm text-muted-foreground">{getPeriodText()}の視聴時間</p>
+                <p className="text-6xl font-bold tracking-tighter">{formatTime(stats.totalMinutes)}</p>
+                <p className="text-sm text-muted-foreground">
+                  {stats.sessionCount} セッション • 平均 {stats.sessionCount > 0 ? formatTime(Math.floor(stats.totalMinutes / stats.sessionCount)) : '0分'}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         {/* Platform Breakdown */}
         {stats?.byPlatform && Object.keys(stats.byPlatform).length > 0 && (
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-8">
+          <div className="mb-8">
             <h2 className="text-lg font-semibold mb-4">プラットフォーム別</h2>
-            <div className="space-y-4">
-              {Object.entries(stats.byPlatform).map(([platform, data]) => (
-                <div key={platform}>
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="font-bold text-gray-900">{getPlatformName(platform)}</span>
-                    <span className="text-gray-700 font-medium">
-                      {formatTime(Math.floor(data.duration / 60))} • {data.count} セッション
-                    </span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className="bg-blue-600 h-2 rounded-full"
-                      style={{
-                        width: `${(data.duration / (stats.totalDuration || 1)) * 100}%`
-                      }}
-                    ></div>
-                  </div>
-                </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {Object.entries(stats.byPlatform)
+                .sort(([, a], [, b]) => b.duration - a.duration)
+                .map(([platform, data]) => (
+                  <Card key={platform} className="overflow-hidden">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="text-lg">{getPlatformName(platform)}</CardTitle>
+                        <span className="text-3xl font-bold">{Math.floor(data.duration / 60)}<span className="text-base font-normal text-muted-foreground">分</span></span>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      <Progress value={(data.duration / (stats.totalDuration || 1)) * 100} className="h-2" />
+                      <div className="flex justify-between text-sm text-muted-foreground">
+                        <span>{data.count} セッション</span>
+                        <span>{((data.duration / (stats.totalDuration || 1)) * 100).toFixed(0)}%</span>
+                      </div>
+                    </CardContent>
+                  </Card>
               ))}
             </div>
           </div>
+        )}
+
+        {/* Chart */}
+        {chartData.length > 0 && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle className="text-lg">視聴時間の推移</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={250}>
+                <BarChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="date" fontSize={12} />
+                  <YAxis fontSize={12} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--popover))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '6px'
+                    }}
+                  />
+                  <Bar dataKey="minutes" fill="hsl(var(--foreground))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
         )}
 
         {/* Recent Sessions */}
         {stats?.sessions && stats.sessions.length > 0 && (
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-            <h2 className="text-lg font-semibold mb-4">最近のセッション</h2>
-            <div className="space-y-3">
-              {stats.sessions.slice(0, 10).map((session) => (
-                <div
-                  key={session.id}
-                  className="flex justify-between items-center py-2 border-b border-gray-100 last:border-0"
-                >
-                  <div>
-                    <span className="font-bold text-gray-900">{getPlatformName(session.platform)}</span>
-                    <span className="text-sm text-gray-600 ml-2">
-                      {new Date(session.start_time).toLocaleString('ja-JP')}
-                    </span>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">最近のセッション</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {stats.sessions.slice(0, 10).map((session) => (
+                  <div
+                    key={session.id}
+                    className="flex justify-between items-center py-3 border-b last:border-0"
+                  >
+                    <div className="space-y-1">
+                      <div className="font-medium">{getPlatformName(session.platform)}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {new Date(session.start_time).toLocaleString('ja-JP')}
+                      </div>
+                    </div>
+                    <Badge variant="secondary">
+                      {Math.floor(session.duration / 60)}分 {session.duration % 60}秒
+                    </Badge>
                   </div>
-                  <span className="text-gray-900 font-semibold">
-                    {Math.floor(session.duration / 60)}分 {session.duration % 60}秒
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         {/* No Data Message */}
         {stats && stats.sessionCount === 0 && (
-          <div className="bg-white p-12 rounded-lg shadow-sm border border-gray-200 text-center">
-            <p className="text-gray-500 text-lg">
-              {getPeriodText()}のデータはまだありません
-            </p>
-            <p className="text-gray-400 text-sm mt-2">
-              ブラウザ拡張機能をインストールして、YouTube Shortsを視聴すると自動的に記録されます
-            </p>
-          </div>
+          <Card>
+            <CardContent className="py-12 text-center">
+              <p className="text-muted-foreground">
+                {getPeriodText()}のデータはまだありません
+              </p>
+              <p className="text-sm text-muted-foreground mt-2">
+                ブラウザ拡張機能をインストールして、YouTube Shortsを視聴すると自動的に記録されます
+              </p>
+            </CardContent>
+          </Card>
         )}
       </div>
     </main>
