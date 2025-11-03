@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>カラーパレット比較 - Brain Rot Tracker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: hsl(220, 15%, 12%);
+      color: hsl(0, 0%, 98%);
+      padding: 40px 20px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 2rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: hsl(0, 0%, 63.9%);
+      margin-bottom: 40px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .color-card {
+      background: hsl(220, 15%, 16%);
+      border: 1px solid hsl(220, 15%, 22%);
+      border-radius: 12px;
+      padding: 24px;
+      transition: transform 0.2s;
+    }
+
+    .color-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .color-name {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .color-value {
+      font-family: 'Courier New', monospace;
+      font-size: 0.875rem;
+      color: hsl(0, 0%, 63.9%);
+      margin-bottom: 24px;
+    }
+
+    .preview-section {
+      margin-bottom: 20px;
+    }
+
+    .preview-label {
+      font-size: 0.75rem;
+      color: hsl(0, 0%, 63.9%);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .big-number {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 10px 24px;
+      border-radius: 6px;
+      font-weight: 500;
+      color: white;
+      margin-bottom: 16px;
+      cursor: pointer;
+      border: none;
+      font-size: 0.875rem;
+    }
+
+    .progress-container {
+      background: hsl(220, 15%, 20%);
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 70%;
+      border-radius: 4px;
+      transition: width 0.3s;
+    }
+
+    .link {
+      display: inline-block;
+      margin-bottom: 8px;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    /* Color 1: Emerald Green */
+    .color-1 .big-number { color: hsl(160, 65%, 50%); }
+    .color-1 .button { background: hsl(160, 65%, 50%); }
+    .color-1 .progress-bar { background: hsl(160, 65%, 50%); }
+    .color-1 .link { color: hsl(0, 0%, 63.9%); }
+    .color-1 .link:hover { color: hsl(160, 65%, 50%); }
+    .color-1 .badge { background: hsl(160, 65%, 50%, 0.1); color: hsl(160, 65%, 50%); border: 1px solid hsl(160, 65%, 50%, 0.2); }
+
+    /* Color 2: Indigo Blue */
+    .color-2 .big-number { color: hsl(230, 60%, 60%); }
+    .color-2 .button { background: hsl(230, 60%, 60%); }
+    .color-2 .progress-bar { background: hsl(230, 60%, 60%); }
+    .color-2 .link { color: hsl(0, 0%, 63.9%); }
+    .color-2 .link:hover { color: hsl(230, 60%, 60%); }
+    .color-2 .badge { background: hsl(230, 60%, 60%, 0.1); color: hsl(230, 60%, 60%); border: 1px solid hsl(230, 60%, 60%, 0.2); }
+
+    /* Color 3: Teal */
+    .color-3 .big-number { color: hsl(180, 55%, 50%); }
+    .color-3 .button { background: hsl(180, 55%, 50%); }
+    .color-3 .progress-bar { background: hsl(180, 55%, 50%); }
+    .color-3 .link { color: hsl(0, 0%, 63.9%); }
+    .color-3 .link:hover { color: hsl(180, 55%, 50%); }
+    .color-3 .badge { background: hsl(180, 55%, 50%, 0.1); color: hsl(180, 55%, 50%); border: 1px solid hsl(180, 55%, 50%, 0.2); }
+
+    /* Color 4: Amber/Gold */
+    .color-4 .big-number { color: hsl(45, 85%, 55%); }
+    .color-4 .button { background: hsl(45, 85%, 55%); color: hsl(220, 15%, 12%); }
+    .color-4 .progress-bar { background: hsl(45, 85%, 55%); }
+    .color-4 .link { color: hsl(0, 0%, 63.9%); }
+    .color-4 .link:hover { color: hsl(45, 85%, 55%); }
+    .color-4 .badge { background: hsl(45, 85%, 55%, 0.1); color: hsl(45, 85%, 55%); border: 1px solid hsl(45, 85%, 55%, 0.2); }
+
+    /* Color 5: Coral Orange */
+    .color-5 .big-number { color: hsl(15, 75%, 60%); }
+    .color-5 .button { background: hsl(15, 75%, 60%); }
+    .color-5 .progress-bar { background: hsl(15, 75%, 60%); }
+    .color-5 .link { color: hsl(0, 0%, 63.9%); }
+    .color-5 .link:hover { color: hsl(15, 75%, 60%); }
+    .color-5 .badge { background: hsl(15, 75%, 60%, 0.1); color: hsl(15, 75%, 60%); border: 1px solid hsl(15, 75%, 60%, 0.2); }
+
+    .footer {
+      text-align: center;
+      color: hsl(0, 0%, 63.9%);
+      margin-top: 40px;
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 アクセントカラー比較</h1>
+    <p class="subtitle">各カラーがダークモードでどう見えるかを確認できます</p>
+
+    <div class="grid">
+      <!-- Color 1: Emerald Green -->
+      <div class="color-card color-1">
+        <div class="color-name">1. エメラルドグリーン</div>
+        <div class="color-value">hsl(160, 65%, 50%)</div>
+
+        <div class="preview-section">
+          <div class="preview-label">大きな数字（統計表示）</div>
+          <div class="big-number">2時間 45分</div>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">ボタン</div>
+          <button class="button">今日</button>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">プログレスバー</div>
+          <div class="progress-container">
+            <div class="progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">リンク（ホバーで色変化）</div>
+          <a href="#" class="link">設定ページへ →</a>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">バッジ</div>
+          <span class="badge">45分 30秒</span>
+        </div>
+      </div>
+
+      <!-- Color 2: Indigo Blue -->
+      <div class="color-card color-2">
+        <div class="color-name">2. インディゴブルー</div>
+        <div class="color-value">hsl(230, 60%, 60%)</div>
+
+        <div class="preview-section">
+          <div class="preview-label">大きな数字（統計表示）</div>
+          <div class="big-number">2時間 45分</div>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">ボタン</div>
+          <button class="button">今日</button>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">プログレスバー</div>
+          <div class="progress-container">
+            <div class="progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">リンク（ホバーで色変化）</div>
+          <a href="#" class="link">設定ページへ →</a>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">バッジ</div>
+          <span class="badge">45分 30秒</span>
+        </div>
+      </div>
+
+      <!-- Color 3: Teal -->
+      <div class="color-card color-3">
+        <div class="color-name">3. ティール（深い青緑）</div>
+        <div class="color-value">hsl(180, 55%, 50%)</div>
+
+        <div class="preview-section">
+          <div class="preview-label">大きな数字（統計表示）</div>
+          <div class="big-number">2時間 45分</div>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">ボタン</div>
+          <button class="button">今日</button>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">プログレスバー</div>
+          <div class="progress-container">
+            <div class="progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">リンク（ホバーで色変化）</div>
+          <a href="#" class="link">設定ページへ →</a>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">バッジ</div>
+          <span class="badge">45分 30秒</span>
+        </div>
+      </div>
+
+      <!-- Color 4: Amber/Gold -->
+      <div class="color-card color-4">
+        <div class="color-name">4. アンバー/ゴールド</div>
+        <div class="color-value">hsl(45, 85%, 55%)</div>
+
+        <div class="preview-section">
+          <div class="preview-label">大きな数字（統計表示）</div>
+          <div class="big-number">2時間 45分</div>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">ボタン</div>
+          <button class="button">今日</button>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">プログレスバー</div>
+          <div class="progress-container">
+            <div class="progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">リンク（ホバーで色変化）</div>
+          <a href="#" class="link">設定ページへ →</a>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">バッジ</div>
+          <span class="badge">45分 30秒</span>
+        </div>
+      </div>
+
+      <!-- Color 5: Coral Orange -->
+      <div class="color-card color-5">
+        <div class="color-name">5. コーラルオレンジ</div>
+        <div class="color-value">hsl(15, 75%, 60%)</div>
+
+        <div class="preview-section">
+          <div class="preview-label">大きな数字（統計表示）</div>
+          <div class="big-number">2時間 45分</div>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">ボタン</div>
+          <button class="button">今日</button>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">プログレスバー</div>
+          <div class="progress-container">
+            <div class="progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">リンク（ホバーで色変化）</div>
+          <a href="#" class="link">設定ページへ →</a>
+        </div>
+
+        <div class="preview-section">
+          <div class="preview-label">バッジ</div>
+          <span class="badge">45分 30秒</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Brain Rot Tracker - カラーパレット比較ツール
+    </div>
+  </div>
+</body>
+</html>

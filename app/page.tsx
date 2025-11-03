@@ -115,7 +115,7 @@ export default function Home() {
           <div className="flex items-center gap-3">
             <a
               href="/settings"
-              className="text-sm text-muted-foreground hover:text-foreground transition"
+              className="text-sm text-muted-foreground hover:text-accent transition"
             >
               設定
             </a>
@@ -124,7 +124,7 @@ export default function Home() {
                 onClick={() => setPeriod('day')}
                 className={`px-4 py-1.5 text-sm font-medium rounded-md transition ${
                   period === 'day'
-                    ? 'bg-background shadow-sm'
+                    ? 'bg-accent text-accent-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -134,7 +134,7 @@ export default function Home() {
                 onClick={() => setPeriod('week')}
                 className={`px-4 py-1.5 text-sm font-medium rounded-md transition ${
                   period === 'week'
-                    ? 'bg-background shadow-sm'
+                    ? 'bg-accent text-accent-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -144,7 +144,7 @@ export default function Home() {
                 onClick={() => setPeriod('month')}
                 className={`px-4 py-1.5 text-sm font-medium rounded-md transition ${
                   period === 'month'
-                    ? 'bg-background shadow-sm'
+                    ? 'bg-accent text-accent-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -160,7 +160,7 @@ export default function Home() {
             <CardContent className="pt-6">
               <div className="text-center space-y-2">
                 <p className="text-sm text-muted-foreground">{getPeriodText()}の視聴時間</p>
-                <p className="text-6xl font-bold tracking-tighter">{formatTime(stats.totalMinutes)}</p>
+                <p className="text-6xl font-bold tracking-tighter text-accent">{formatTime(stats.totalMinutes)}</p>
                 <p className="text-sm text-muted-foreground">
                   {stats.sessionCount} セッション • 平均 {stats.sessionCount > 0 ? formatTime(Math.floor(stats.totalMinutes / stats.sessionCount)) : '0分'}
                 </p>
@@ -181,7 +181,7 @@ export default function Home() {
                     <CardHeader className="pb-3">
                       <div className="flex items-center justify-between">
                         <CardTitle className="text-lg">{getPlatformName(platform)}</CardTitle>
-                        <span className="text-3xl font-bold">{Math.floor(data.duration / 60)}<span className="text-base font-normal text-muted-foreground">分</span></span>
+                        <span className="text-3xl font-bold text-accent">{Math.floor(data.duration / 60)}<span className="text-base font-normal text-muted-foreground">分</span></span>
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-2">
@@ -216,7 +216,7 @@ export default function Home() {
                       borderRadius: '6px'
                     }}
                   />
-                  <Bar dataKey="minutes" fill="hsl(var(--foreground))" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="minutes" fill="hsl(var(--accent))" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
