@@ -1,4 +1,9 @@
-console.log('Brain Rot Tracker: Content script loaded on YouTube Shorts');
+// Immediately log when script is loaded
+console.log('========================================');
+console.log('🎬 Brain Rot Tracker: Content script loaded!');
+console.log('URL:', window.location.href);
+console.log('Document readyState:', document.readyState);
+console.log('========================================');
 
 let sessionStartTime = null;
 let currentVideoUrl = null;

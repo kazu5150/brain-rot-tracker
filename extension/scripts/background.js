@@ -2,23 +2,6 @@
 const SUPABASE_URL = 'https://fqnvoixpelmqymagyqsw.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZxbnZvaXhwZWxtcXltYWd5cXN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIwNTIxNDksImV4cCI6MjA3NzYyODE0OX0.qc-6M9wQXRiic0fFBwhWfUln8ewKlKjypIQOz51W5Xs';
 
-// Listen for messages from content script
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === 'SAVE_SESSION') {
-    saveViewingSession(message.data)
-      .then(() => sendResponse({ success: true }))
-      .catch(error => sendResponse({ success: false, error: error.message }));
-    return true; // Keep the message channel open for async response
-  }
-
-  if (message.type === 'GET_DAILY_USAGE') {
-    getDailyUsage(message.platform)
-      .then(usage => sendResponse({ success: true, data: usage }))
-      .catch(error => sendResponse({ success: false, error: error.message }));
-    return true;
-  }
-});
-
 // Save viewing session to Supabase
 async function saveViewingSession(sessionData) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/viewing_sessions`, {
@@ -108,24 +91,34 @@ async function checkDailyLimit(platform) {
     // Check if limit is exceeded
     if (usageMinutes >= limitMinutes) {
       // Show notification
-      chrome.notifications.create({
-        type: 'basic',
-        title: '⚠️ 視聴時間制限に達しました',
-        message: `今日の${getPlatformName(platform)}の視聴時間が制限（${limitMinutes}分）に達しました。休憩を取りましょう！`,
-        priority: 2
-      });
+      try {
+        chrome.notifications.create({
+          type: 'basic',
+          iconUrl: chrome.runtime.getURL('icons/icon48.png'),
+          title: '⚠️ 視聴時間制限に達しました',
+          message: `今日の${getPlatformName(platform)}の視聴時間が制限（${limitMinutes}分）に達しました。休憩を取りましょう！`,
+          priority: 2
+        });
+      } catch (error) {
+        console.error('Notification error:', error);
+      }
 
       return true;
     }
 
     // Warning at 80% of limit
     if (usageMinutes >= limitMinutes * 0.8 && usageMinutes < limitMinutes) {
-      chrome.notifications.create({
-        type: 'basic',
-        title: '⏰ 視聴時間の制限に近づいています',
-        message: `今日の${getPlatformName(platform)}の視聴時間が制限の80%（${usageMinutes}/${limitMinutes}分）に達しました。`,
-        priority: 1
-      });
+      try {
+        chrome.notifications.create({
+          type: 'basic',
+          iconUrl: chrome.runtime.getURL('icons/icon48.png'),
+          title: '⏰ 視聴時間の制限に近づいています',
+          message: `今日の${getPlatformName(platform)}の視聴時間が制限の80%（${usageMinutes}/${limitMinutes}分）に達しました。`,
+          priority: 1
+        });
+      } catch (error) {
+        console.error('Notification error:', error);
+      }
     }
 
     return false;
@@ -145,19 +138,25 @@ function getPlatformName(platform) {
   return names[platform] || platform;
 }
 
-// Listen for session saves to check limits
+// Listen for messages from content scripts
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  console.log('Background received message:', message.type);
+
   if (message.type === 'SAVE_SESSION') {
     saveViewingSession(message.data)
       .then(() => {
+        console.log('Session saved, checking limits...');
         // Check daily limit after saving
         checkDailyLimit(message.data.platform);
         // Update badge
         updateBadge(message.data.platform);
         sendResponse({ success: true });
       })
-      .catch(error => sendResponse({ success: false, error: error.message }));
-    return true;
+      .catch(error => {
+        console.error('Failed to save session:', error);
+        sendResponse({ success: false, error: error.message });
+      });
+    return true; // Keep the message channel open for async response
   }
 
   if (message.type === 'GET_DAILY_USAGE') {
