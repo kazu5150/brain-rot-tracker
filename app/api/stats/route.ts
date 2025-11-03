@@ -60,6 +60,19 @@ export async function GET(request: Request) {
       return acc;
     }, {}) || {};
 
+    // Group by date and platform for stacked charts
+    const byDateAndPlatform = sessions?.reduce((acc: any, session) => {
+      const date = new Date(session.start_time).toISOString().split('T')[0];
+      if (!acc[date]) {
+        acc[date] = {};
+      }
+      if (!acc[date][session.platform]) {
+        acc[date][session.platform] = 0;
+      }
+      acc[date][session.platform] += session.duration;
+      return acc;
+    }, {}) || {};
+
     return NextResponse.json({
       period,
       totalDuration,
@@ -69,6 +82,7 @@ export async function GET(request: Request) {
       sessionCount: sessions?.length || 0,
       byPlatform,
       byDate,
+      byDateAndPlatform,
       sessions: sessions || []
     });
   } catch (error: any) {

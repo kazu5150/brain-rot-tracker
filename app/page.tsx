@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { format } from 'date-fns';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -16,6 +16,7 @@ interface Stats {
   sessionCount: number;
   byPlatform: Record<string, { count: number; duration: number }>;
   byDate: Record<string, number>;
+  byDateAndPlatform: Record<string, Record<string, number>>;
   sessions: any[];
 }
 
@@ -76,6 +77,19 @@ export default function Home() {
     return colors[platform] || 'bg-gray-500';
   };
 
+  const getPlatformChartColor = (platform: string) => {
+    // Use accent color with different opacities/variations for each platform
+    const platformOrder = ['youtube_shorts', 'tiktok', 'instagram_reels'];
+    const index = platformOrder.indexOf(platform);
+
+    // Return accent color with different opacity levels
+    if (index === 0) return 'hsl(var(--accent) / 1)'; // 100% opacity
+    if (index === 1) return 'hsl(var(--accent) / 0.7)'; // 70% opacity
+    if (index === 2) return 'hsl(var(--accent) / 0.4)'; // 40% opacity
+
+    return 'hsl(var(--accent) / 0.5)';
+  };
+
   const getPlatformIcon = (platform: string) => {
     const icons: Record<string, string> = {
       'youtube_shorts': '📺',
@@ -85,11 +99,24 @@ export default function Home() {
     return icons[platform] || '📱';
   };
 
-  // Prepare chart data
-  const chartData = stats ? Object.entries(stats.byDate).map(([date, duration]) => ({
-    date: format(new Date(date), 'MM/dd'),
-    minutes: Math.floor((duration as number) / 60)
-  })).reverse() : [];
+  // Prepare chart data with platform breakdown
+  const chartData = stats?.byDateAndPlatform ? Object.entries(stats.byDateAndPlatform).map(([date, platforms]) => {
+    const dataPoint: any = {
+      date: format(new Date(date), 'MM/dd')
+    };
+    // Add each platform's minutes to the data point
+    Object.entries(platforms).forEach(([platform, duration]) => {
+      dataPoint[platform] = Math.floor((duration as number) / 60);
+    });
+    return dataPoint;
+  }).reverse() : [];
+
+  // Get all platforms present in the data for rendering bars
+  const platformsInData = stats?.byDateAndPlatform
+    ? Array.from(new Set(
+        Object.values(stats.byDateAndPlatform).flatMap(platforms => Object.keys(platforms))
+      ))
+    : [];
 
   if (loading) {
     return (
@@ -204,19 +231,34 @@ export default function Home() {
               <CardTitle className="text-lg">視聴時間の推移</CardTitle>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={250}>
+              <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="date" fontSize={12} />
-                  <YAxis fontSize={12} />
+                  <YAxis fontSize={12} label={{ value: '分', angle: -90, position: 'insideLeft' }} />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: 'hsl(var(--popover))',
                       border: '1px solid hsl(var(--border))',
                       borderRadius: '6px'
                     }}
+                    formatter={(value: number, name: string) => [
+                      `${value}分`,
+                      getPlatformName(name)
+                    ]}
                   />
-                  <Bar dataKey="minutes" fill="hsl(var(--accent))" radius={[4, 4, 0, 0]} />
+                  <Legend
+                    formatter={(value: string) => getPlatformName(value)}
+                    wrapperStyle={{ paddingTop: '20px' }}
+                  />
+                  {platformsInData.map((platform) => (
+                    <Bar
+                      key={platform}
+                      dataKey={platform}
+                      fill={getPlatformChartColor(platform)}
+                      radius={[4, 4, 0, 0]}
+                    />
+                  ))}
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
